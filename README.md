@@ -1,70 +1,35 @@
-# Ninaivu — நினைவு
+# Ninaivu · Arivu Illam
 
-> *The spaced repetition platform for tech interview prep.*
+**Arivu Illam** (அறிவு இல்லம், "a home for knowledge"; *AI, but ours*) is part of Ninaivu. It is a weekly page for the Scaler AI-for-beginners class: this week's AI news, each story linked to the class concept behind it, plus spaced-repetition revision cards.
 
-Ninaivu helps engineers prepare for DSA and Data Engineering interviews using the FSRS spaced repetition algorithm — the same science behind Anki, applied specifically to the problems and concepts that come up in technical interviews.
+Plain static site: no build step, no backend, no login. Progress is saved in each student's browser (localStorage).
 
-This repo is the waitlist site and backend that collects early access signups.
-
-## Stack
-
-| Layer | Tech |
-|-------|------|
-| Frontend | React 18 + Vite |
-| Backend | Django 4.2 + Django REST Framework |
-| Task queue | Celery + Upstash Redis |
-| Database | Neon (PostgreSQL, free tier, no expiry) |
-| Frontend hosting | Vercel |
-| Backend hosting | Render |
-
-## Monorepo layout
+## Layout
 
 ```
-ninaivu/
-├── frontend/          # React + Vite landing page
-│   ├── src/
-│   │   ├── components/    # Nav, Hero, sections, WaitlistForm
-│   │   └── api/           # waitlist.js — fetch wrapper
-│   └── .env.example
-├── backend/           # Django API + Celery worker
-│   ├── config/            # Django project (settings, urls, celery)
-│   ├── waitlist/          # app — model, serializer, views, tasks
-│   ├── requirements.txt
-│   └── .env.example
-├── help/
-│   ├── dev.md         # local setup
-│   ├── prod.md        # Vercel + Render deployment
-│   └── cloudflare.md  # DNS records
-└── render.yaml        # Render services (web + worker)
+frontend/
+  index.html     # the page; screens are switched by the URL hash
+  css/style.css  # brand tokens, light and dark themes
+  js/data.js     # weekly issues (edit this each week)
+  js/app.js      # rendering, routing and the review logic
+  vercel.json    # tells Vercel to serve the folder as-is
 ```
 
-## Quick start
+Screens: `#/` latest issue, `#/issues` all issues by week, `#/issue/<id>` one past issue, `#/revise` counters and review.
 
-See [help/dev.md](help/dev.md).
+## Publishing a new week
 
-## Deployment
+1. Open `frontend/js/data.js`.
+2. Copy the newest issue object, put the copy at the top of `window.ARIVU_ISSUES`, and give it a new `id` (for example `2026-w51`) and `number`.
+3. Update `week`, `classes`, `intro`, the `news` items and the `cards`. Keep card `id`s unique within an issue.
+4. Commit and push. Vercel deploys on push.
 
-See [help/prod.md](help/prod.md) for Vercel + Render steps.
-See [help/cloudflare.md](help/cloudflare.md) for DNS configuration.
+## Hosting
 
-## API
+Vercel project with **Root Directory** set to `frontend`. `frontend/vercel.json` turns off the framework preset and build, so Vercel serves the files directly.
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/v1/waitlist/` | Join the waitlist |
-| `GET`  | `/api/v1/waitlist/count/` | Total signup count (used by the landing page counter) |
+## Run locally
 
-### `POST /api/v1/waitlist/`
-
-```json
-{ "email": "user@example.com", "source": "hero_form" }
 ```
-
-| Status | Meaning |
-|--------|---------|
-| `201` | Signed up successfully |
-| `200` | Already on the list (intentionally indistinguishable from success to avoid leaking emails) |
-| `400` | Validation error |
-| `429` | Rate limited (3 submissions per IP per hour) |
-
-On `201`, a Celery task fires asynchronously to send a confirmation email.
+cd frontend && python3 -m http.server 8000
+```
