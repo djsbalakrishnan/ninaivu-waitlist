@@ -8,9 +8,65 @@ window.ARIVU_ISSUES = [
     week: "Week of 14 to 20 December 2026",
     classes: ["Class 2: Prompt engineering basics"],
     intro:
-      "Class 2 was about how you ask. The same model gives a vague answer or a sharp one depending on your prompt. Spend 5 minutes on the cards, then try one prompt two ways.",
+      "Class 2 was about how you ask. The same model gives a vague answer or a sharp one depending on your prompt. This week's stories show prompting at work. Read the 5 stories, then spend 5 minutes on the cards.",
 
-    news: [],
+    news: [
+      {
+        headline: "A step-by-step prompt that turns job notes into an invoice, and asks instead of guessing",
+        what:
+          "The Rundown's guide gives the AI your price list and two rules: use only these prices, and write a [CHECK] question for anything not on the list.",
+        why:
+          "This is RCTFC in real life. The rules are Constraints, and 'ask, don't guess' stops the model making up numbers, exactly the failure Constraints protect you from.",
+        source: "The Rundown AI",
+        url: "https://app.therundown.ai/guides/turn-job-notes-into-invoices-with-ai",
+        date: "15 Dec 2026",
+        cards: ["rctfc-why", "rctfc"]
+      },
+      {
+        headline: "A ChatGPT cheat sheet pairs everyday jobs with 15 ready-made prompts",
+        what:
+          "The Neuron's guide matches common tasks, like meetings, PDFs and spreadsheets, with a prompt you can copy and adapt.",
+        why:
+          "Good prompts to study. Pick one and spot its Role, Context, Task, Format and Constraints, then rewrite it for a task of your own.",
+        source: "The Neuron",
+        url: "https://www.theneuron.ai/explainer-articles/chatgpt-cheat-sheet/",
+        date: "15 Dec 2026",
+        cards: ["pe", "rctfc-when"]
+      },
+      {
+        headline: "GPT-6.3 Astra gets a 24-hour mode that keeps thinking and rechecks its own work",
+        what:
+          "You give it a deadline and it can revisit its decisions as it works. One independent test scored it a point lower than the normal top setting, at about three times the cost.",
+        why:
+          "More thinking isn't always better. Chain of thought helps on multi-step problems, but on the wrong task it only adds time and cost.",
+        source: "The Neuron",
+        url: "https://www.theneuron.ai/news/gpt-6-3-astra-persistent-reasoning/",
+        date: "15 Dec 2026",
+        cards: ["cot", "cot-when"]
+      },
+      {
+        headline: "OpenAI's Skydive lets ChatGPT use your Mac while you talk to it",
+        what:
+          "You speak or type a request and ChatGPT clicks and types for you, watching a live view of your screen. OpenAI says desktop tasks went from about 11 minutes to about 2.",
+        why:
+          "Your prompt is now spoken out loud, and a vague ask becomes wrong clicks. Being specific about the task and its limits matters even more.",
+        source: "OpenAI",
+        url: "https://openai.com/index/meet-skydive/",
+        date: "15 Dec 2026",
+        cards: ["samemodel"]
+      },
+      {
+        headline: "Merriam-Webster names 'agency' its 2026 Word of the Year",
+        what:
+          "The dictionary credits the rise of AI agents for the pick, after last year's AI-themed word, 'slop'.",
+        why:
+          "A quick recap of class 1: an agent doesn't only answer, it acts on your behalf. AI words are now everyday words.",
+        source: "Merriam-Webster",
+        url: "https://www.merriam-webster.com/wordplay/word-of-the-year",
+        date: "15 Dec 2026",
+        cards: []
+      }
+    ],
 
     cards: [
       {
