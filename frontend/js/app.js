@@ -93,6 +93,7 @@
 
     var list = $("news-list");
     list.innerHTML = "";
+    if (!iss.news.length) list.appendChild(el("p", "muted", "This week's stories are on the way. The revision cards are ready now."));
     iss.news.forEach(function (item, i) {
       var art = el("article", "news");
       art.appendChild(el("span", "news-num", String(i + 1).padStart(2, "0")));
