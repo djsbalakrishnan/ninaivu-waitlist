@@ -71,72 +71,84 @@ window.ARIVU_ISSUES = [
     cards: [
       {
         id: "pe",
+        label: "what prompting is",
         topic: "Prompting basics",
         q: "What is prompt engineering, in one line?",
         a: "Writing your input to a model so the answer is as useful as possible. It's clear communication, not a trick."
       },
       {
         id: "samemodel",
+        label: "same model, different answers",
         topic: "Prompting basics",
         q: "Two people use the same model and get very different answers. What usually explains the gap?",
         a: "How they asked. A specific, structured prompt gives the model what it needs. The model itself didn't change."
       },
       {
         id: "rctfc",
+        label: "the five parts",
         topic: "RCTFC",
         q: "What do the five letters in RCTFC stand for?",
         a: "Role, Context, Task, Format, Constraints."
       },
       {
         id: "rctfc-why",
+        label: "what each part prevents",
         topic: "RCTFC",
         q: "What does each RCTFC part protect you from?",
         a: "Role: a shallow answer. Context: the wrong tone or audience. Task: the wrong deliverable. Format: a wall of text. Constraints: made-up facts and bloat."
       },
       {
         id: "rctfc-clash",
+        label: "clashing instructions",
         topic: "RCTFC",
         q: "Your task says 'include every detail' and your constraint says 'under 100 words'. What goes wrong?",
         a: "The two clash, so the model breaks one of them, and you can't tell which without checking. Make the five parts agree."
       },
       {
         id: "rctfc-when",
+        label: "when to use all five",
         topic: "RCTFC",
         q: "Do you need all five RCTFC parts for every prompt?",
         a: "No. A quick factual question needs only the task. Use all five when you need more than a one-line answer. The order doesn't matter."
       },
       {
         id: "fewshot",
+        label: "zero-shot vs few-shot",
         topic: "Few-shot and formats",
         q: "Zero-shot vs few-shot: what's the difference?",
         a: "Zero-shot gives instructions only. Few-shot adds 2 or 3 examples of the output you want. The examples show the shape better than a description can."
       },
       {
         id: "fewshot-bad",
+        label: "messy examples",
         topic: "Few-shot and formats",
         q: "What happens if your few-shot examples don't match each other?",
         a: "The model blends them unpredictably. Messy examples are worse than none. Keep them consistent, and 2 or 3 is usually enough."
       },
       {
         id: "format",
+        label: "output format",
         topic: "Few-shot and formats",
         q: "What is output formatting, and when can it backfire?",
         a: "Telling the model the exact shape of the answer: fields, headings, order. It backfires when you ask for more fields than your material supports, because the model may invent values to fill them."
       },
       {
         id: "cot",
+        label: "step-by-step thinking",
         topic: "Chain of thought",
         q: "What is chain-of-thought prompting?",
         a: "Asking the model to work through the problem step by step before giving the final answer. The visible steps make errors easier to catch."
       },
       {
         id: "cot-when",
+        label: "when to skip it",
         topic: "Chain of thought",
         q: "When should you skip chain of thought?",
         a: "On simple one-step questions. It only adds length and can make the model second-guess a correct answer. Use it when the answer needs several steps."
       },
       {
         id: "refine",
+        label: "fix one thing at a time",
         topic: "Refining prompts",
         q: "Your answer is correct but sounds too formal. What's the best next step?",
         a: "Change one thing: add a tone instruction and run it again. Refining a prompt is like debugging: read, find the one problem, fix it, repeat."

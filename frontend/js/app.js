@@ -74,7 +74,7 @@
     openclosed: "open vs closed", tokens: "tokens", context: "context window",
     temperature: "temperature"
   };
-  function labelFor(c) { return LABELS[c.id] || c.topic; }
+  function labelFor(c) { return c.label || LABELS[c.id] || c.topic; }
 
   // ----- View 1: one issue -----
   function renderIssue(iss) {

@@ -21,7 +21,7 @@ Screens: `#/` latest issue, `#/issues` all issues by week, `#/issue/<id>` one pa
 
 1. Open `frontend/js/data.js`.
 2. Copy the newest issue object, put the copy at the top of `window.ARIVU_ISSUES`, and give it a new `id` (for example `2026-w51`) and `number`.
-3. Update `week`, `classes`, `intro`, the `news` items and the `cards`. Keep card `id`s unique within an issue.
+3. Update `week`, `classes`, `intro`, the `news` items and the `cards`. Keep card `id`s unique within an issue. Give each card a short `label` (2 to 4 words): it names the idea on the mind map and on the "Revise" chips, so no two cards in a topic should share one.
 4. Commit and push. Vercel deploys on push.
 
 ## Hosting
