@@ -3,6 +3,7 @@
 //   #/issues      all issues, newest first
 //   #/issue/<id>  one past issue
 //   #/revise      revise counters + spaced-repetition review across all issues
+//   #/map[/<key>] mind map of every class idea; a key selects one idea
 // Progress is stored only in this browser (localStorage). No login, no server.
 (function () {
   "use strict";
@@ -241,8 +242,181 @@
     stage.appendChild(box);
   }
 
+
+  // ----- View 4: mind map -----
+  // Course -> class -> topic group -> idea (one idea per card). Built from data.js,
+  // so the map grows each week with no separate editing. A card can set `cls`
+  // (class number) when an issue covers several classes; otherwise it joins the
+  // issue's first class.
+  var openClasses = null; // class numbers that are expanded
+  var selectedKey = null;
+
+  function cap(t) { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function classNum(label) { var m = /Class\s+(\d+)/i.exec(label || ""); return m ? +m[1] : 0; }
+  function classTitle(label) { return String(label || "").replace(/^Class\s+\d+:\s*/i, ""); }
+
+  function buildTree() {
+    var classes = {};
+    allCards.forEach(function (e) {
+      var labels = e.issue.classes || [];
+      var n = e.card.cls || classNum(labels[0]);
+      var label = labels.filter(function (l) { return classNum(l) === n; })[0] || labels[0] || "";
+      var c = classes[n] || (classes[n] = { num: n, title: classTitle(label), topics: [], byTopic: {} });
+      var tname = e.card.topic || "Ideas";
+      var t = c.byTopic[tname];
+      if (!t) { t = c.byTopic[tname] = { name: tname, ideas: [] }; c.topics.push(t); }
+      t.ideas.push(e);
+    });
+    return Object.keys(classes).map(Number).sort(function (a, b) { return a - b; })
+      .map(function (k) { return classes[k]; });
+  }
+
+  function statusOf(e) {
+    var p = progress[e.key];
+    if (!p) return "new";
+    return p.box >= LEARNED_BOX ? "learned" : "learning";
+  }
+
+  function newsFor(e) {
+    var out = [];
+    issues.forEach(function (iss) {
+      (iss.news || []).forEach(function (n) {
+        if (iss.id === e.issue.id && (n.cards || []).indexOf(e.card.id) !== -1) out.push({ iss: iss, n: n });
+      });
+    });
+    return out;
+  }
+
+  function renderMap() {
+    var tree = buildTree();
+    if (!openClasses) {
+      openClasses = {};
+      if (tree.length) openClasses[tree[tree.length - 1].num] = true; // newest class open
+    }
+    var COL = [0, 170, 380, 580], W = [150, 190, 180, 190], ROW = 38, H = 30;
+    var nodes = [], links = [], y = 0;
+
+    function leaf() { var at = y; y += ROW; return at; }
+
+    var clsNodes = tree.map(function (c) {
+      var learned = 0, total = 0;
+      c.topics.forEach(function (t) { t.ideas.forEach(function (e) { total++; if (statusOf(e) === "learned") learned++; }); });
+      var cy;
+      if (openClasses[c.num]) {
+        var topicYs = c.topics.map(function (t) {
+          var ideaYs = t.ideas.map(function (e) {
+            var iy = leaf();
+            nodes.push({ kind: "idea", e: e, x: COL[3], y: iy, w: W[3], label: cap(labelFor(e.card)) });
+            return iy;
+          });
+          var ty = (ideaYs[0] + ideaYs[ideaYs.length - 1]) / 2;
+          nodes.push({ kind: "topic", x: COL[2], y: ty, w: W[2], label: t.name });
+          ideaYs.forEach(function (iy) { links.push([COL[2] + W[2], ty, COL[3], iy]); });
+          return ty;
+        });
+        cy = (topicYs[0] + topicYs[topicYs.length - 1]) / 2;
+        topicYs.forEach(function (ty) { links.push([COL[1] + W[1], cy, COL[2], ty]); });
+        y += 10;
+      } else {
+        cy = leaf();
+      }
+      nodes.push({ kind: "cls", c: c, x: COL[1], y: cy, w: W[1], open: !!openClasses[c.num],
+        label: "Class " + c.num, title: c.title, cnt: learned + "/" + total });
+      return cy;
+    });
+    var ry = clsNodes.length ? (clsNodes[0] + clsNodes[clsNodes.length - 1]) / 2 : 0;
+    nodes.push({ kind: "root", x: COL[0], y: ry, w: W[0], label: "AI for beginners" });
+    clsNodes.forEach(function (cy) { links.push([COL[0] + W[0], ry, COL[1], cy]); });
+
+    var height = Math.max(y, ROW), width = COL[3] + W[3];
+    var canvas = $("map-canvas");
+    canvas.innerHTML = "";
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("width", width); svg.setAttribute("height", height);
+    links.forEach(function (l) {
+      var x1 = l[0], y1 = l[1] + H / 2, x2 = l[2], y2 = l[3] + H / 2, mx = (x1 + x2) / 2;
+      var path = document.createElementNS(NS, "path");
+      path.setAttribute("d", "M" + x1 + " " + y1 + " C" + mx + " " + y1 + " " + mx + " " + y2 + " " + x2 + " " + y2);
+      svg.appendChild(path);
+    });
+    canvas.appendChild(svg);
+
+    nodes.forEach(function (n) {
+      var b = el(n.kind === "idea" || n.kind === "cls" ? "button" : "div", "mnode " + n.kind);
+      b.style.left = n.x + "px"; b.style.top = n.y + "px"; b.style.width = n.w + "px";
+      if (n.kind === "cls") {
+        b.type = "button";
+        b.title = n.label + ": " + n.title;
+        b.setAttribute("aria-expanded", n.open ? "true" : "false");
+        b.appendChild(el("span", "tw", n.open ? "▾" : "▸"));
+        b.appendChild(el("span", null, n.label));
+        b.appendChild(el("span", "cnt", n.cnt));
+        b.addEventListener("click", function () {
+          openClasses[n.c.num] = !openClasses[n.c.num];
+          renderMap();
+        });
+      } else if (n.kind === "idea") {
+        var st = statusOf(n.e);
+        b.type = "button";
+        b.className += " " + st + (n.e.key === selectedKey ? " sel" : "");
+        b.textContent = n.label;
+        b.setAttribute("data-key", n.e.key);
+        b.addEventListener("click", function () { location.hash = "#/map/" + encodeURIComponent(n.e.key); });
+      } else {
+        b.textContent = n.label;
+      }
+      canvas.appendChild(b);
+    });
+
+    var total = allCards.length;
+    $("map-count").textContent = tree.length + (tree.length === 1 ? " class · " : " classes · ") + total + " ideas";
+    renderPanel();
+  }
+
+  function renderPanel() {
+    var panel = $("map-panel");
+    var e = selectedKey && byKey[selectedKey];
+    if (!e) { panel.hidden = true; panel.innerHTML = ""; return; }
+    panel.hidden = false;
+    panel.innerHTML = "";
+    var st = statusOf(e);
+    var stText = { learned: "Learned", learning: "Still learning", new: "Not started" }[st];
+    panel.appendChild(el("span", "st", (e.card.topic || "") + " · " + stText));
+    panel.appendChild(el("h3", null, cap(labelFor(e.card))));
+    panel.appendChild(el("p", "q", e.card.q));
+    var ans = el("p", "a", e.card.a); ans.hidden = true;
+    panel.appendChild(ans);
+    var row = el("div", "row");
+    var show = el("button", "btn", "Show answer");
+    show.type = "button";
+    show.addEventListener("click", function () { ans.hidden = false; show.remove(); });
+    row.appendChild(show);
+    var rev = el("a", "btn primary", "Revise this card →");
+    rev.href = "#/revise/" + encodeURIComponent(e.key);
+    row.appendChild(rev);
+    panel.appendChild(row);
+    var news = newsFor(e);
+    if (news.length) {
+      panel.appendChild(el("span", "lbl", "In the news"));
+      var ul = el("ul");
+      news.forEach(function (x) {
+        var li = el("li");
+        var a = el("a", null, x.n.headline);
+        a.href = x.n.url; a.target = "_blank"; a.rel = "noopener";
+        li.appendChild(a);
+        li.appendChild(document.createTextNode(" · " + x.iss.title));
+        ul.appendChild(li);
+      });
+      panel.appendChild(ul);
+    }
+  }
+
   // ----- Router -----
-  var views = { issue: $("view-issue"), issues: $("view-issues"), revise: $("view-revise") };
+  var views = { issue: $("view-issue"), issues: $("view-issues"), revise: $("view-revise"), map: $("view-map") };
   function show(name, navRoute) {
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== name; });
     Array.prototype.forEach.call(document.querySelectorAll("#nav a"), function (a) {
@@ -260,6 +434,22 @@
       var iss = issues.filter(function (x) { return x.id === parts[1]; })[0];
       if (!iss) { location.hash = "#/issues"; return; }
       renderIssue(iss); show("issue", iss === issues[0] ? "home" : "issues");
+    } else if (parts[0] === "map") {
+      var keyWas = selectedKey;
+      selectedKey = parts[1] && byKey[parts[1]] ? parts[1] : null;
+      if (selectedKey) {
+        // make sure the selected idea's class is open
+        var sel = byKey[selectedKey], tree = buildTree();
+        tree.forEach(function (c) { c.topics.forEach(function (t) { t.ideas.forEach(function (x) {
+          if (x === sel) { openClasses = openClasses || {}; openClasses[c.num] = true; }
+        }); }); });
+      }
+      var wasMap = !views.map.hidden;
+      renderMap();
+      if (!wasMap) show("map", "map");
+      if (selectedKey && selectedKey !== keyWas) {
+        try { $("map-panel").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (err) {}
+      }
     } else if (parts[0] === "revise") {
       show("revise", "revise");
       var one = parts[1] && byKey[parts[1]];

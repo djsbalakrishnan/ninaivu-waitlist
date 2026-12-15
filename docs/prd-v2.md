@@ -1,6 +1,6 @@
 # Ninaivu · Arivu Illam v2: PRD (draft)
 
-Status: draft for sign-off (13 Dec 2026). No code on this branch until it is approved. The editable copy lives in Claude Docs; this file is the record in the repo.
+Status: v2 scope approved 15 Dec 2026: mind map only. Login and class view move to v3. No code on this branch until it is approved. The editable copy lives in Claude Docs; this file is the record in the repo.
 
 ## Problem
 1. Concepts feel isolated: students can't see how the 24 classes connect.
@@ -21,7 +21,7 @@ Status: draft for sign-off (13 Dec 2026). No code on this branch until it is app
 Out of scope: leaderboards, comments, AI-generated cards, native app, payments, open sign-up.
 
 ## Build vs buy
-- Mind map: Markmap (recommended) · Cytoscape.js / D3 (more work) · Miro / Whimsical embed (rejected).
+- Mind map: built in plain JS/SVG with no outside library (chosen 15 Dec: no CDN dependency, testable, fits the site) · Markmap (first recommendation) · Cytoscape.js / D3 (more work) · Miro / Whimsical embed (rejected).
 - Login + storage: Supabase (recommended) · Firebase · Clerk + Neon · Django on Render (not recommended).
 
 ## Constraints
@@ -31,6 +31,7 @@ Free tiers only; 2 to 3 h/week; phone-first; store only email + card progress, d
 1. Phase 1 Mind map (~1 week) · 2. Phase 2 Login with Supabase (~2 weeks) · 3. Phase 3 Class view (~1 week). Each phase: branch → Vercel preview → sign-off → merge.
 
 ## Decision log
+- 15 Dec 2026: v2 = mind map; v3 = login + class view.
 - v1's "no login" decision is reversed by this PRD: login is optional, guest mode stays, v1 progress carries over.
 
 ## Open questions

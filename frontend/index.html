@@ -24,6 +24,7 @@
       <div class="head-right">
         <nav id="nav">
           <a href="#/" data-route="home">This week</a>
+          <a href="#/map" data-route="map">Mind map</a>
           <a href="#/issues" data-route="issues">Past issues</a>
           <a href="#/revise" data-route="revise">Revise</a>
         </nav>
@@ -74,6 +75,22 @@
         <div class="sec-head"><span class="idx">∞</span><h2>Past issues</h2><span class="aside" id="issues-count"></span></div>
         <p class="lede">Every weekly issue, newest first. Each one has its own link you can share.</p>
         <ol class="issue-list" id="issue-list"></ol>
+      </section>
+    </div>
+
+    <!-- View 4: mind map -->
+    <div id="view-map" class="view" hidden>
+      <section class="sec first">
+        <div class="sec-head"><span class="idx">◎</span><h2>Mind map</h2><span class="aside" id="map-count"></span></div>
+        <p class="lede">Every idea from class so far, and how they connect. Tap a class to open or close it, tap an idea to see its card and the news that used it.</p>
+        <div class="map-legend">
+          <span><i class="dot learned"></i>Learned</span>
+          <span><i class="dot learning"></i>Still learning</span>
+          <span><i class="dot new"></i>Not started</span>
+        </div>
+        <div class="map-scroll" id="map-scroll"><div class="map-canvas" id="map-canvas"></div></div>
+        <p class="fine map-hint">On a phone, swipe sideways to see the whole map.</p>
+        <div class="map-panel" id="map-panel" hidden></div>
       </section>
     </div>
 
