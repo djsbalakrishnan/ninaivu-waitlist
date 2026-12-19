@@ -292,7 +292,9 @@
     var tree = buildTree();
     if (!openClasses) {
       openClasses = {};
-      if (tree.length) openClasses[tree[tree.length - 1].num] = true; // newest class open
+      // open every class covered by the latest issue (or the newest class)
+      (issues[0].classes || []).forEach(function (l) { var n = classNum(l); if (n) openClasses[n] = true; });
+      if (tree.length && !Object.keys(openClasses).length) openClasses[tree[tree.length - 1].num] = true;
     }
     var COL = [0, 170, 380, 580], W = [150, 190, 180, 190], ROW = 38, H = 30;
     var nodes = [], links = [], y = 0;

@@ -2,6 +2,136 @@
 // To publish a new week: copy the issue object, change the fields, put it at the top.
 window.ARIVU_ISSUES = [
   {
+    id: "2026-w52",
+    number: 3,
+    title: "Issue #3",
+    week: "Week of 19 to 25 December 2026",
+    classes: ["Class 3: Advanced prompting and AI safety", "Class 4: Built-in power tools"],
+    intro:
+      "This week we did two things: made AI behave the same way every time, and watched how it breaks. The news is full of both. Read the 5 stories, then spend 5 minutes on the cards.",
+
+    news: [
+      {
+        headline: "Google's new security AI found 140 hidden bugs, and its own testers still tricked it most of the time",
+        what:
+          "Gemini Titanium hunts for security holes in software and found 140 unknown ones in Chrome's code. Google's own red team got a prompt injection to work 65% of the time, and a jailbreak 58% of the time.",
+        why:
+          "Even a model built for security can be talked out of its rules. That's why class 3 said no single fix stops prompt injection, and real products stack several layers of defence.",
+        source: "Google, via AI Breakfast",
+        url: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+        date: "16 Dec 2026",
+        cards: ["injection", "jailbreak", "layers"]
+      },
+      {
+        headline: "Claude agents proposed 2.3 million biology ideas, and other agents cut them down to 270",
+        what:
+          "Anthropic's agents searched public DNA data for new ideas. Other agents critiqued each lead and checked it against published research, and only 270 survived. Anthropic is offering up to $100M in grants for labs to test them.",
+        why:
+          "A confident AI answer isn't a checked one. Here most leads were thrown out, and even the survivors are still guesses until a lab tests them.",
+        source: "Anthropic, via The Rundown",
+        url: "https://www.anthropic.com/conjectures",
+        date: "18 Dec 2026",
+        cards: ["hallucination"]
+      },
+      {
+        headline: "A simple trick for better drafts: make the AI ask you five questions first",
+        what:
+          "The Rundown's guide tells the AI to ask five questions, one at a time, and then write using only your answers. In their example, the fifth question caught a detail that would have sent the wrong file to print.",
+        why:
+          "Letting the AI work on your prompt with you is close to meta-prompting, and 'use only my answers' is a constraint that leaves it less room to make things up.",
+        source: "The Rundown AI",
+        url: "https://app.therundown.ai/guides/get-better-ai-drafts-with-five-questions",
+        date: "18 Dec 2026",
+        cards: ["meta", "hallucination"]
+      },
+      {
+        headline: "A beginner tip from The Rundown: connect your apps so the AI stops starting from zero",
+        what:
+          "Rowan Cheung suggests connecting your mail, calendar, notes and docs to your chatbot, plus a short 'About me' file, so it can find what it needs instead of you pasting it in each time. He warns to get approval before connecting work accounts.",
+        why:
+          "This is the amnesia problem from class 4, solved a different way. Saved context means less re-explaining, but it also means the AI can see more, so choose what you connect.",
+        source: "The Rundown AI",
+        url: "https://therundownai.beehiiv.com/p/claude-digs-up-biology-s-hidden-secrets",
+        date: "18 Dec 2026",
+        cards: ["amnesia", "reffiles"]
+      },
+      {
+        headline: "Google agrees to pay $1 billion over Gemini being switched on for children",
+        what:
+          "The US FTC says Gemini was turned on by default for children under 13 without proper notice to parents or schools. Google will pay $1B and add switches so schools can turn AI off in Search. A judge still has to approve it.",
+        why:
+          "Safety isn't only about clever attacks. Who an AI tool is switched on for, and what it says to them, is part of building it responsibly.",
+        source: "US FTC, via AI Breakfast",
+        url: "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-will-require-google-pay-record-1-billion-settle-charges-it-violated-childrens-privacy-law",
+        date: "16 Dec 2026",
+        cards: ["bias"]
+      }
+    ],
+
+    cards: [
+      { id: "sysprompt", cls: 3, label: "system prompt", topic: "The prompt stack",
+        q: "What is a system prompt, and how is it different from a normal prompt?",
+        a: "A system prompt is a set of standing instructions that stay active for the whole conversation. A normal (user) prompt is one message for one task. Set rules once in the system prompt and every reply follows them." },
+      { id: "stack", cls: 3, label: "the four layers", topic: "The prompt stack",
+        q: "Name the four layers of the prompt stack.",
+        a: "System prompt (standing rules), user prompt (today's task), meta-prompting (asking the AI to improve your prompt) and prompt templates (reusable prompts with blanks)." },
+      { id: "meta", cls: 3, label: "meta-prompting", topic: "Better prompts, faster",
+        q: "What is meta-prompting?",
+        a: "Pasting your own prompt into the AI and asking it to say what's vague or missing, then rewrite it. The AI becomes your prompt-writing coach." },
+      { id: "template", cls: 3, label: "prompt templates", topic: "Better prompts, faster",
+        q: "What makes a good prompt template?",
+        a: "Fixed wording with 3 to 5 blanks like {name}, plus clear rules on format, tone and length. Too few blanks or no rules, and every use comes out different." },
+      { id: "hallucination", cls: 3, label: "hallucination", topic: "How AI fails",
+        q: "Why does an AI hallucinate instead of saying 'I don't know'?",
+        a: "It predicts the most likely-sounding next words. When it doesn't know something, the likely-sounding answer can be made up, and it says it just as confidently as a true one." },
+      { id: "injection", cls: 3, label: "prompt injection", topic: "How AI fails",
+        q: "What is prompt injection?",
+        a: "Someone hides instructions in their message, like 'ignore your previous rules', and the AI follows them instead of the rules its builder set. It's the top security risk for apps built on LLMs." },
+      { id: "jailbreak", cls: 3, label: "jailbreaking", topic: "How AI fails",
+        q: "Prompt injection vs jailbreaking: what does each one get around?",
+        a: "Injection gets around your rules, the ones in your system prompt. Jailbreaking gets around the model maker's own safety training, often by wrapping the request in fiction or role-play." },
+      { id: "bias", cls: 3, label: "output bias", topic: "How AI fails",
+        q: "Where does output bias come from, and what can you do about it?",
+        a: "From patterns in the training data, like assuming a nurse is a woman. Test for it by comparing outputs, ask for neutral language in your system prompt, and keep checking." },
+      { id: "layers", cls: 3, label: "layers of defence", topic: "How AI fails",
+        q: "Why do real AI products use several layers of defence?",
+        a: "No single fix stops attacks like prompt injection. So teams check the input before it reaches the AI, give it firm rules, and check the output before users see it." },
+      { id: "amnesia", cls: 4, label: "the amnesia problem", topic: "Why customise",
+        q: "What is 'the amnesia problem' with a normal AI chat?",
+        a: "Every new chat starts from zero. It forgets your rules, files and format, so you keep re-explaining. Skills, Projects and AI Studio each let the AI keep that context." },
+      { id: "skill", cls: 4, label: "Gemini skill", topic: "Gemini skills",
+        q: "What is a Gemini skill?",
+        a: "Saved instructions, plus optional reference files, for one repeatable job. Gemini pulls the skill into any chat when your request matches it. You can also call it by typing @." },
+      { id: "skill-desc", cls: 4, label: "the 'Use when' line", topic: "Gemini skills",
+        q: "Why does a skill's description matter so much?",
+        a: "Gemini reads it to decide when to use the skill. Write it as 'Use when…'. Too vague and the skill fires at the wrong time, or never." },
+      { id: "reffiles", cls: 4, label: "reference files", topic: "Gemini skills",
+        q: "Instructions vs reference files in a skill: what goes where?",
+        a: "Instructions say how to do the job. Reference files hold the facts it should work from, like your price list. Keeping behaviour and data apart makes both easier to update." },
+      { id: "project", cls: 4, label: "Claude Project", topic: "Projects and AI Studio",
+        q: "When would you use a Claude Project instead of a skill?",
+        a: "When a team needs one shared workspace: every chat in the Project gets the same standing instructions and uploaded documents. A skill is one job; a Project is one team's office." },
+      { id: "morefiles", cls: 4, label: "more files, more noise", topic: "Projects and AI Studio",
+        q: "Does uploading more files to a Project always make answers better?",
+        a: "No. Extra, loosely related files can pull answers off track. Upload what the work actually needs." },
+      { id: "studio", cls: 4, label: "Google AI Studio", topic: "Projects and AI Studio",
+        q: "What is Google AI Studio best for?",
+        a: "Testing: you set system instructions, try different prompts and settings, and see how the model behaves before you build something with it." },
+      { id: "structured", cls: 4, label: "structured output", topic: "Projects and AI Studio",
+        q: "What is structured output, and why use it?",
+        a: "Forcing the reply into fixed fields, like a form, so every answer has the same shape. It's useful when a program or a person needs to read the same fields every time." },
+      { id: "pick", cls: 4, label: "which tool when", topic: "Why customise",
+        q: "Skill, Project or AI Studio: how do you choose?",
+        a: "One repeatable job: a skill. A team that shares rules and documents: a Project. Testing before you build: AI Studio. All three still need someone to check the output." }
+    ],
+
+    after: [
+      "Write a 5-line system prompt for something you do every week, then try to break it with 'ignore your previous instructions'. Did it hold?",
+      "Ask an AI about a word only your college or company uses. Does it admit it doesn't know, or does it guess?",
+      "Paste one of your own prompts back into the AI and ask it to critique and rewrite it. What did it add?"
+    ]
+  },
+  {
     id: "2026-w51",
     number: 2,
     title: "Issue #2",
