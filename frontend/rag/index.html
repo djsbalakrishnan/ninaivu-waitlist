@@ -305,7 +305,7 @@ function rIngest(C){
     <h3 style="margin:16px 0 6px;font-size:17px">The index it builds: HNSW</h3>
     <div class="figs"><div class="fig"><div class="big">${g.layers[0].length}</div><span>nodes on layer 0</span></div><div class="fig"><div class="big">${g.layers[1].length}</div><span>on layer 1</span></div><div class="fig"><div class="big">${g.layers[2].length}</div><span>on layer 2 (entry)</span></div></div>
     <p class="side" style="color:var(--ink-2)">Each node links to its nearest neighbours. Upper layers keep only a few nodes with long links, like an express train. Retrieval shows the search.</p>`;
-    side=`<h3>What happens</h3><p>We save text, vector and metadata together, then build an index so we don't compare the question with every chunk.</p><div class="why">With 10 chunks, checking all is fine. With 10 million, HNSW checks a few hundred and is still right about 95 to 99% of the time.</div><div class="say"><b>Name drop</b>Chroma, pgvector, Qdrant, Pinecone and Weaviate all use HNSW by default.</div><p class="note">Real HNSW picks each node's layer at random. Here every third chunk goes up, so the picture stays stable.</p>`;
+    side=`<h3>What happens</h3><p>We save text, vector and metadata together, then build an index so we don't compare the question with every chunk.</p><div class="why">With 10 chunks, checking all is fine. With 10 million, HNSW checks a tiny fraction and usually still finds the true nearest chunks.</div><div class="say"><b>Name drop</b>Chroma, Qdrant and Weaviate use HNSW by default. pgvector offers it as an index you switch on.</div><p class="note">Real HNSW picks each node's layer at random. Here every third chunk goes up, so the picture stays stable.</p>`;
   }
   return [main,side];
 }
