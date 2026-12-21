@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG lab · Ninaivu</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F4;--surface:#F8FAFB;--surface-2:#E4E9EE;
+  --ink:#0F151C;--ink-2:#495768;--ink-3:#7E8B9B;
+  --rule:#CBD4DD;--soft:#DDE4EA;
+  --acc:#C2381B;--acc-dim:#E8C9C1;--on-acc:#fff;--ok:#2E6F4E;
+  --c0:#F3D9CF;--c1:#D3E4DA;--c2:#D6DFEE;--c3:#EFE3C4;--ov:#B9A9C9;
+  --disp:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0C1117;--surface:#141B23;--surface-2:#1C242E;--ink:#E3EAF2;--ink-2:#9FADBD;--ink-3:#6B7A8B;
+  --rule:#27313C;--soft:#1D2630;--acc:#F2714E;--acc-dim:#4A2A21;--on-acc:#190D09;--ok:#5FBF8C;
+  --c0:#4A2A21;--c1:#1F3A2C;--c2:#22304A;--c3:#433A1E;--ov:#4B3D5E;color-scheme:dark}}
+:root[data-theme=dark]{
+  --bg:#0C1117;--surface:#141B23;--surface-2:#1C242E;--ink:#E3EAF2;--ink-2:#9FADBD;--ink-3:#6B7A8B;
+  --rule:#27313C;--soft:#1D2630;--acc:#F2714E;--acc-dim:#4A2A21;--on-acc:#190D09;--ok:#5FBF8C;
+  --c0:#4A2A21;--c1:#1F3A2C;--c2:#22304A;--c3:#433A1E;--ov:#4B3D5E;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:-.02em;line-height:1.12;margin:0}
+p{margin:0}
+pre,.scroll{overflow-x:auto}
+code,.mono{font-family:var(--mono)}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.page{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+.kicker{font:13px var(--mono);color:var(--ink-2)}
+.top h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:6px 0 10px}
+.top p.lead{color:var(--ink-2);max-width:70ch}
+.note{color:var(--ink-3);font-size:14px;margin-top:8px}
+.screen{margin-top:22px;background:var(--surface);border:1.5px solid var(--rule);border-radius:4px;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.bar b{font:600 13px var(--mono);margin-right:auto}
+.bar b span{color:var(--ink-3);font-weight:400}
+.tab{font:12px var(--mono);color:var(--ink-2);padding:4px 8px;border-radius:2px}
+.tab.on{background:var(--acc);color:var(--on-acc)}
+.inner{padding:18px 16px 22px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode{appearance:none;text-align:left;cursor:pointer;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;padding:14px;min-height:44px}
+.mode strong{display:block;font:600 19px var(--disp)}
+.mode span{color:var(--ink-2);font-size:14.5px}
+.mode[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:18px 0 14px}
+.step{appearance:none;cursor:pointer;border:1.5px solid var(--rule);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.step i{font-style:normal;font:12px var(--mono);color:var(--ink-3);margin-right:6px}
+.step[aria-current=step]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.step[aria-current=step] i{color:inherit}
+.arrow{color:var(--ink-3)}
+.panel{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.panel{grid-template-columns:minmax(0,1fr)}}
+.stagebox{background:var(--bg);border:1px solid var(--rule);border-radius:3px;padding:16px}
+.stagebox h2{font-size:24px;margin-bottom:6px}
+.side h3{font-size:17px;margin:0 0 6px}
+.side p{color:var(--ink-2);margin-bottom:12px}
+.side .why{border-left:3px solid var(--acc);padding:6px 0 6px 12px;color:var(--ink);margin-bottom:12px}
+.side .say{background:var(--surface-2);padding:10px 12px;border-radius:3px;font-size:15px}
+.side .say b{display:block;font:600 13px var(--disp);color:var(--acc);margin-bottom:2px}
+.nav2{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{appearance:none;cursor:pointer;border:1.5px solid var(--rule);background:transparent;color:var(--ink);border-radius:3px;padding:10px 14px;min-height:44px;font-size:15px}
+.btn:hover{border-color:var(--ink)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.doc{font-size:15.5px;line-height:1.9}
+.doc .sec{margin-bottom:10px}
+.w{padding:1px 0;border-radius:2px}
+.w.k0{background:var(--c0)}.w.k1{background:var(--c1)}.w.k2{background:var(--c2)}.w.k3{background:var(--c3)}
+.w.ov{background:var(--ov)}
+.w.sel{outline:1.5px solid var(--acc)}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 16px;margin:10px 0 14px}
+.ctrls label{font-size:14px;color:var(--ink-2);display:block}
+.ctrls output{font:600 14px var(--mono);color:var(--ink);margin-left:4px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.seg{display:inline-flex;border:1.5px solid var(--rule);border-radius:3px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink);padding:8px 12px;min-height:40px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.chunklist{display:grid;gap:6px;margin-top:10px}
+.ck{appearance:none;text-align:left;cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:baseline;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:3px;padding:8px 10px;font-size:14px;min-height:44px}
+.ck .id{font:500 12px var(--mono);color:var(--acc)}
+.ck .meta{font:12px var(--mono);color:var(--ink-3);white-space:nowrap}
+.ck[aria-pressed=true]{border-color:var(--acc)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--soft);vertical-align:top}
+th{font:600 13px var(--disp);color:var(--ink-2)}
+td.num,.vec{font-family:var(--mono);font-size:12.5px}
+.vec{white-space:nowrap}
+.cells{display:flex;gap:2px}
+.cells span{width:16px;height:16px;border-radius:2px;background:var(--acc)}
+.dimkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--ink-2);margin:8px 0}
+.big{font:700 clamp(28px,4vw,38px) var(--disp);letter-spacing:-.03em}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.fig{background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:10px 12px}
+.fig span{display:block;font-size:13px;color:var(--ink-2)}
+svg text{font-family:var(--body)}
+.qrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{appearance:none;cursor:pointer;border:1.5px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;font-size:14px;text-align:left}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.qin{display:flex;gap:8px;margin-top:6px}
+.qin input{flex:1;font:16px var(--body);padding:10px 12px;border:1.5px solid var(--rule);border-radius:3px;background:var(--surface);color:var(--ink);min-height:44px}
+.log{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+.log li{padding:5px 0;border-bottom:1px solid var(--soft);color:var(--ink-2)}
+.log li.now{color:var(--ink);font-weight:600}
+.prompt{background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:12px;font:13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt .ctx{background:var(--c1);border-radius:2px}
+.prompt .q{background:var(--c0);border-radius:2px}
+.answer{background:var(--surface);border:1.5px solid var(--acc);border-radius:3px;padding:14px;font-size:17px}
+.ok{color:var(--ok)}.bad{color:var(--acc)}
+.hits{display:grid;gap:8px}
+.hit{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:10px}
+.hit b{font:700 20px var(--disp);color:var(--acc)}
+.hit .sc{font:12px var(--mono);color:var(--ink-3)}
+.scorebar{height:6px;background:var(--surface-2);border-radius:2px;margin-top:6px}
+.scorebar i{display:block;height:6px;background:var(--acc);border-radius:2px}
+details{margin-top:26px;background:var(--surface);border:1.5px solid var(--rule);border-radius:4px;padding:14px 16px}
+summary{cursor:pointer;font:600 19px var(--disp);min-height:32px}
+.prd{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 26px;margin-top:12px}
+.prd h3{font-size:16px;margin-bottom:4px}
+.prd ul{margin:0;padding-left:18px;color:var(--ink-2)}
+.prd li{margin-bottom:4px}
+.sample{font-size:13px;color:var(--ink-3);margin-top:8px}
+@media (prefers-reduced-motion:no-preference){.stagebox{animation:in .18s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+<p class="kicker">Ninaivu / Arivu Illam · RAG lab</p>
+<h1>How a question finds its answer</h1>
+<p class="lead">Click through the two halves of RAG on one tiny handbook. Every number here is computed in your browser, so changing the chunk size or the question changes everything after it.</p>
+</header>
+
+<section class="screen" aria-label="RAG lab">
+<div class="bar"><b>Ninaivu <span>/ RAG lab</span></b><a class="tab" href="/">ninaivu.in</a></div>
+<div class="inner">
+<div class="modes">
+<button class="mode" id="m-ingest" aria-pressed="true"><strong>1. Ingestion</strong><span>Done once, before anyone asks anything</span></button>
+<button class="mode" id="m-retrieve" aria-pressed="false"><strong>2. Retrieval</strong><span>Runs every time a question comes in</span></button>
+</div>
+<div class="steps" id="steps" role="list"></div>
+<div class="panel">
+<div class="stagebox" id="stage"></div>
+<aside class="side" id="side"></aside>
+</div>
+<div class="nav2"><button class="btn" id="prev">← Back</button><button class="btn p" id="next">Next stage →</button></div>
+</div>
+</section>
+
+</div>
+
+<script>
+{
+const DOC=[
+ {h:'Leave',t:'Every full-time employee gets 24 days of paid leave a year. Leave builds up at 2 days per month. You can carry forward up to 10 unused days into the next year. Sick leave is separate: 8 days a year, and a doctor\'s note is needed for more than 2 days in a row.'},
+ {h:'Salary',t:'Salary is credited on the last working day of every month. Payslips are on the HR portal. The annual bonus is paid in April, based on your rating.'},
+ {h:'Remote work',t:'You can work from home 2 days a week. Tuesdays and Thursdays are office days for every team. Ask your manager before taking a full remote week.'},
+ {h:'Travel',t:'Book flights and hotels through the travel desk. Keep every bill. Claim expenses within 30 days of the trip, and the money is reimbursed with your next salary.'},
+ {h:'Laptops',t:'Every new joiner gets a laptop on day one. Turn on the VPN before you open internal tools. Report a lost device to IT within 24 hours.'},
+ {h:'Onboarding',t:'Your first week has an HR induction on Monday and a buddy from your team. Your manager sets your 90-day goals by the end of week two.'}
+];
+const DIMS=[
+ {n:'leave',kw:['leave','holiday','vacation','pto','carry','days off','time off','unused']},
+ {n:'sick',kw:['sick','doctor','ill','unwell','medical']},
+ {n:'pay',kw:['salary','pay','payslip','bonus','credited','money','reimburs','paid']},
+ {n:'remote',kw:['remote','home','wfh','office','hybrid','tuesday','thursday']},
+ {n:'travel',kw:['travel','trip','flight','hotel','expense','bill','claim']},
+ {n:'device',kw:['laptop','device','vpn','it','lost','computer','tools']},
+ {n:'people',kw:['onboarding','joiner','induction','buddy','manager','goals','first week']}
+];
+const ANG=[120,150,40,265,0,215,80].map(a=>a*Math.PI/180);
+const PRESETS=[
+ {q:'How many unused days off can I carry into next year?',key:'carry forward',a:'You can carry forward up to 10 unused days of paid leave into the next year [n].'},
+ {q:'When does my salary come?',key:'last working day',a:'Salary is credited on the last working day of every month [n]. Payslips are on the HR portal.'},
+ {q:'Can I work from home on Tuesday?',key:'tuesdays',a:'No. Tuesdays and Thursdays are office days for every team. You can work from home on 2 other days a week [n].'},
+ {q:'I lost my laptop. What do I do?',key:'lost device',a:'Report the lost device to IT within 24 hours [n].'}
+];
+const ISTAGES=[['Load','Load the document'],['Chunk','Split into chunks'],['Embed','Turn chunks into numbers'],['Store','Save in a vector DB']];
+const RSTAGES=[['Question','A question comes in'],['Embed','Embed the question'],['Search','HNSW search'],['Top-k','Pick the top k chunks'],['Prompt','Build the prompt'],['Answer','The LLM answers']];
+
+const words=[];DOC.forEach((s,si)=>{(s.h+'. '+s.t).split(/\s+/).forEach(w=>words.push({w,si}))});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const f2=x=>x.toFixed(2);
+
+let S={mode:'ingest',is:0,rs:0,strat:'fixed',size:30,ov:6,k:3,qi:0,custom:'',hop:0,sel:-1};
+const hot=window.claude?.hot;
+
+function embed(text){
+  const t=' '+text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()+' ';
+  const ws=t.trim().split(' ');let hitsAll=0;
+  const v=DIMS.map(d=>{let c=0;for(const k of d.kw){if(k.includes(' ')){if(t.includes(' '+k+' '))c++}else for(const w of ws){if(w===k||(k.length>=4&&w.startsWith(k)))c++}}hitsAll+=c;return c+0.15});
+  const n=Math.hypot(...v);return {v:v.map(x=>x/n),known:hitsAll>0};
+}
+function chunk(){
+  const out=[];const N=words.length;
+  if(S.strat==='section'){DOC.forEach((s,si)=>{const idx=words.map((w,i)=>w.si===si?i:-1).filter(i=>i>=0);out.push({a:idx[0],b:idx[idx.length-1]+1})})}
+  else{const sz=S.size,ov=Math.min(S.ov,sz-1);let a=0;while(a<N){const b=Math.min(N,a+sz);out.push({a,b});if(b===N)break;a=b-ov}}
+  return out.map((c,i)=>{const text=words.slice(c.a,c.b).map(x=>x.w).join(' ');const e=embed(text);return {...c,i,text,sec:DOC[words[c.a].si].h,v:e.v}});
+}
+function pos(v,i){let x=0,y=0;v.forEach((w,d)=>{x+=w*Math.cos(ANG[d]);y+=w*Math.sin(ANG[d])});if(i!=null){x+=((i%3)-1)*.035;y+=(((i>>1)%3)-1)*.035}return [x,y]}
+function dominant(v){let m=0;v.forEach((x,i)=>{if(x>v[m])m=i});return m}
+
+function build(C){
+  const n=C.length,d=(a,b)=>1-dot(C[a].v,C[b].v);
+  const near=(i,pool,m)=>pool.filter(j=>j!==i).sort((a,b)=>d(i,a)-d(i,b)).slice(0,m);
+  const L0=[...Array(n).keys()];
+  let L1=L0.filter(i=>i%3===0);if(L1.length<2&&n>1)L1=[0,n-1];
+  const L2=[L1[Math.floor(L1.length/2)]];
+  const layers=[L2,L1,L0],ms=[0,2,3];
+  const edges=layers.map((pool,li)=>{const s=new Set();for(const i of pool)for(const j of near(i,pool,ms[li]))s.add(i<j?i+'-'+j:j+'-'+i);return [...s].map(e=>e.split('-').map(Number))});
+  const adj=edges.map(es=>{const a={};for(const [x,y] of es){(a[x]??=[]).push(y);(a[y]??=[]).push(x)}return a});
+  return {layers,edges,adj,entry:L2[0]};
+}
+function search(g,C,q,k){
+  const d=i=>1-dot(C[i].v,q);const sim=i=>dot(C[i].v,q);const hops=[];let cur=g.entry;
+  hops.push({l:0,node:cur,txt:`Start at the entry point, chunk ${cur+1} (similarity ${f2(sim(cur))}).`});
+  for(let li=0;li<2;li++){
+    while(true){let best=cur;for(const nb of g.adj[li][cur]||[])if(d(nb)<d(best))best=nb;
+      if(best===cur)break;hops.push({l:li,from:cur,node:best,txt:`Layer ${2-li}: hop to chunk ${best+1}, it is closer (${f2(sim(cur))} → ${f2(sim(best))}).`});cur=best}
+    hops.push({l:li+1,node:cur,txt:`No neighbour is closer. Drop down to layer ${1-li} at chunk ${cur+1}.`});
+  }
+  const ef=Math.max(k,4),seen=new Set([cur]);let cand=[cur],res=[cur];
+  while(cand.length){cand.sort((a,b)=>d(a)-d(b));const c=cand.shift();if(res.length>=ef&&d(c)>Math.max(...res.map(d)))break;
+    for(const nb of g.adj[2][c]||[]){if(seen.has(nb))continue;seen.add(nb);
+      const w=Math.max(...res.map(d));const keep=res.length<ef||d(nb)<w;
+      hops.push({l:2,from:c,node:nb,check:true,txt:`Layer 0: check chunk ${nb+1} next to chunk ${c+1} (${f2(sim(nb))})${keep?', keep it':', too far'}.`});
+      if(keep){cand.push(nb);res.push(nb);res.sort((a,b)=>d(a)-d(b));if(res.length>ef)res.pop()}}}
+  hops.push({l:2,done:true,node:res[0],txt:`Stop: nothing left that beats the ${ef} best found. Checked ${seen.size} of ${C.length} chunks.`});
+  const brute=[...C.keys()].sort((a,b)=>d(a)-d(b)).slice(0,k);
+  return {hops,top:res.slice(0,k),seen:[...seen],brute};
+}
+function query(){return S.qi>=0?PRESETS[S.qi].q:S.custom}
+
+function mapSvg(C,q,opts={}){
+  const W=560,H=opts.h||300,pts=C.map(c=>pos(c.v,c.i));const all=q?pts.concat([pos(q)]):pts;
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const sx=x=>30+(x-x0)/((x1-x0)||1)*(W-60),sy=y=>H-26-(y-y0)/((y1-y0)||1)*(H-52);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="2D picture of where each chunk sits in meaning space"><rect width="${W}" height="${H}" fill="var(--surface)" rx="3"/>`;
+  C.forEach((c,i)=>{const [x,y]=pts[i];const on=opts.hl?.includes(i);s+=`<circle cx="${sx(x)}" cy="${sy(y)}" r="${on?13:11}" fill="var(--c${dominant(c.v)%4})" stroke="${on?'var(--acc)':'var(--rule)'}" stroke-width="${on?2.5:1}"/><text x="${sx(x)}" y="${sy(y)+4}" text-anchor="middle" font-size="11" fill="var(--ink)">${i+1}</text><text x="${sx(x)}" y="${sy(y)+26}" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">${esc(DIMS[dominant(c.v)].n)}</text>`});
+  if(q){const [x,y]=pos(q);s+=`<path d="M${sx(x)} ${sy(y)-10}l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z" fill="var(--acc)"/><text x="${sx(x)+12}" y="${sy(y)-8}" font-size="12" fill="var(--acc)">your question</text>`}
+  return s+'</svg>';
+}
+function hnswSvg(C,g,q,r){
+  const W=600,PH=150,GAP=24,H=PH*3+GAP*2;const pts=C.map(c=>pos(c.v,c.i)),qp=pos(q);const all=pts.concat([qp]);
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const sx=x=>90+(x-x0)/((x1-x0)||1)*(W-120),sy=(y,l)=>l*(PH+GAP)+PH-18-(y-y0)/((y1-y0)||1)*(PH-36);
+  const shown=r.hops.slice(0,S.hop+1);const cur=shown[shown.length-1];
+  const visited=new Set(shown.map(h=>h.node));
+  const pathE=new Set(shown.filter(h=>h.from!=null).map(h=>h.l+':'+Math.min(h.from,h.node)+'-'+Math.max(h.from,h.node)));
+  const names=['Layer 2 · express lane','Layer 1','Layer 0 · every chunk'];
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="HNSW layers with the search path">`;
+  g.layers.forEach((pool,l)=>{
+    s+=`<rect x="0" y="${l*(PH+GAP)}" width="${W}" height="${PH}" rx="3" fill="${cur.l===l?'var(--surface)':'var(--surface-2)'}" stroke="${cur.l===l?'var(--acc)':'var(--rule)'}"/><text x="10" y="${l*(PH+GAP)+20}" font-size="12.5" font-weight="600" fill="var(--ink-2)">${names[l]}</text><text x="10" y="${l*(PH+GAP)+37}" font-size="11.5" fill="var(--ink-3)">${pool.length} node${pool.length>1?'s':''}</text>`;
+    g.edges[l].forEach(([a,b])=>{const on=pathE.has(l+':'+a+'-'+b);s+=`<line x1="${sx(pts[a][0])}" y1="${sy(pts[a][1],l)}" x2="${sx(pts[b][0])}" y2="${sy(pts[b][1],l)}" stroke="${on?'var(--acc)':'var(--rule)'}" stroke-width="${on?3:1.2}"/>`});
+    pool.forEach(i=>{const isCur=cur.node===i&&cur.l===l,vis=visited.has(i)&&shown.some(h=>h.node===i&&h.l===l),top=cur.done&&l===2&&r.top.includes(i);
+      s+=`<circle cx="${sx(pts[i][0])}" cy="${sy(pts[i][1],l)}" r="${isCur?12:10}" fill="${isCur||top?'var(--acc)':vis?'var(--acc-dim)':'var(--bg)'}" stroke="${vis||top?'var(--acc)':'var(--ink-3)'}" stroke-width="1.5"/><text x="${sx(pts[i][0])}" y="${sy(pts[i][1],l)+4}" text-anchor="middle" font-size="10.5" fill="${isCur||top?'var(--on-acc)':'var(--ink)'}">${i+1}</text>`});
+    s+=`<path transform="translate(${sx(qp[0])} ${sy(qp[1],l)})" d="M0 -9l2.6 6h6.4l-5.2 3.8 2 6.4-5.8-3.8-5.8 3.8 2-6.4-5.2-3.8h6.4z" fill="none" stroke="var(--acc)" stroke-width="1.5"/>`;
+  });
+  return s+'</svg>';
+}
+
+function vecCells(v){return `<span class="cells" aria-label="vector">${v.map(x=>`<span style="opacity:${(0.12+x*0.88).toFixed(2)}" title="${f2(x)}"></span>`).join('')}</span>`}
+function vecText(v){return '['+v.map(f2).join(', ')+']'}
+
+function rIngest(C){
+  const st=S.is;let main='',side='';
+  if(st===0){
+    main=`<h2>Load: ${DOC.length} sections, ${words.length} words</h2><p class="sample">Sample document: a made-up company handbook, handbook.pdf.</p>
+    <div class="figs"><div class="fig"><div class="big">${words.length}</div><span>words</span></div><div class="fig"><div class="big">~${Math.round(words.length*1.33)}</div><span>tokens</span></div><div class="fig"><div class="big">${DOC.length}</div><span>sections</span></div></div>
+    <div class="doc">${DOC.map(s=>`<p class="sec"><b>${esc(s.h)}.</b> ${esc(s.t)}</p>`).join('')}</div>`;
+    side=`<h3>What happens</h3><p>A loader opens the PDF, web page or doc and pulls out plain text plus metadata: file name, section, page.</p><div class="why">The model never sees the PDF. It only ever sees text that we hand it later.</div><div class="say"><b>Ask the class</b>Why not paste the whole handbook into every prompt? (Cost, context window, and the answer gets lost in the middle.)</div>`;
+  } else if(st===1){
+    const owner=words.map(()=>[]);C.forEach(c=>{for(let i=c.a;i<c.b;i++)owner[i].push(c.i)});
+    main=`<h2>Chunk: ${C.length} chunks</h2>
+    <div class="ctrls"><div><label>Strategy</label><span class="seg"><button data-strat="fixed" aria-pressed="${S.strat==='fixed'}">Fixed size</button><button data-strat="section" aria-pressed="${S.strat==='section'}">By section</button></span></div>
+    ${S.strat==='fixed'?`<div><label for="sz">Chunk size <output>${S.size} words</output></label><input type="range" id="sz" min="12" max="80" step="2" value="${S.size}"></div><div><label for="ovl">Overlap <output>${S.ov} words</output></label><input type="range" id="ovl" min="0" max="20" value="${S.ov}"></div>`:''}</div>
+    <div class="doc">${words.map((w,i)=>{const o=owner[i];const cls=o.length>1?'ov':'k'+(o[0]%4);const sel=o.includes(S.sel)?' sel':'';return `<span class="w ${cls}${sel}">${esc(w.w)}</span>`}).join(' ')}</div>
+    <p class="sample"><span class="sw" style="background:var(--ov)"></span>Purple words sit in two chunks (the overlap). Click a chunk to outline it.</p>
+    <div class="chunklist">${C.map(c=>`<button class="ck" data-ck="${c.i}" aria-pressed="${S.sel===c.i}"><span class="id">#${c.i+1}</span><span>${esc(c.text.slice(0,70))}…</span><span class="meta">${c.b-c.a} words</span></button>`).join('')}</div>`;
+    side=`<h3>What happens</h3><p>We cut the text into pieces small enough to search and to fit in a prompt. Overlap repeats a few words at each cut so a sentence split in two is not lost.</p><div class="why">Try size 12: answers get cut in half. Try 80: each chunk mixes topics, so search gets fuzzy.</div><div class="say"><b>Ask the class</b>Which strategy keeps "carry forward up to 10 days" in one piece? Flip to By section and check.</div><p class="note">Sizes are in words to keep it simple. Real splitters count tokens (often 200 to 800).</p>`;
+  } else if(st===2){
+    main=`<h2>Embed: each chunk becomes ${DIMS.length} numbers</h2>
+    <div class="dimkey">Dimensions: ${DIMS.map((d,i)=>`<span>${i+1}. ${d.n}</span>`).join('')}</div>
+    <div class="scroll"><table><thead><tr><th>Chunk</th><th>Vector</th><th>Strongest</th></tr></thead><tbody>${C.map(c=>`<tr><td class="num">#${c.i+1}</td><td><div>${vecCells(c.v)}</div><div class="vec">${vecText(c.v)}</div></td><td>${DIMS[dominant(c.v)].n}</td></tr>`).join('')}</tbody></table></div>
+    <h3 style="margin:16px 0 6px;font-size:17px">Where the chunks land</h3>${mapSvg(C,null)}`;
+    side=`<h3>What happens</h3><p>An embedding model turns text into a list of numbers. Text with similar meaning gets similar numbers, so it lands close together on the map.</p><div class="why">Similarity = cosine of the angle between two vectors: 1.00 means same direction, 0 means unrelated.</div><div class="say"><b>Say in class</b>Real models use 768 to 3,072 numbers that nobody can name. This toy uses ${DIMS.length} named ones so you can read them.</div><p class="note">This toy embedder simply counts topic words.</p>`;
+  } else {
+    const g=build(C);
+    main=`<h2>Store: ${C.length} rows in the vector DB</h2>
+    <div class="scroll"><table><thead><tr><th>id</th><th>text</th><th>vector</th><th>metadata</th></tr></thead><tbody>${C.map(c=>`<tr><td class="num">${c.i+1}</td><td>${esc(c.text.slice(0,48))}…</td><td class="vec">${vecText(c.v.slice(0,3))}…</td><td class="vec">handbook.pdf · ${esc(c.sec)}</td></tr>`).join('')}</tbody></table></div>
+    <h3 style="margin:16px 0 6px;font-size:17px">The index it builds: HNSW</h3>
+    <div class="figs"><div class="fig"><div class="big">${g.layers[0].length}</div><span>nodes on layer 0</span></div><div class="fig"><div class="big">${g.layers[1].length}</div><span>on layer 1</span></div><div class="fig"><div class="big">${g.layers[2].length}</div><span>on layer 2 (entry)</span></div></div>
+    <p class="side" style="color:var(--ink-2)">Each node links to its nearest neighbours. Upper layers keep only a few nodes with long links, like an express train. Retrieval shows the search.</p>`;
+    side=`<h3>What happens</h3><p>We save text, vector and metadata together, then build an index so we don't compare the question with every chunk.</p><div class="why">With 10 chunks, checking all is fine. With 10 million, HNSW checks a few hundred and is still right about 95 to 99% of the time.</div><div class="say"><b>Name drop</b>Chroma, pgvector, Qdrant, Pinecone and Weaviate all use HNSW by default.</div><p class="note">Real HNSW picks each node's layer at random. Here every third chunk goes up, so the picture stays stable.</p>`;
+  }
+  return [main,side];
+}
+
+function rRetrieve(C){
+  const st=S.rs,q=query(),qe=embed(q),g=build(C),r=search(g,C,qe.v,S.k);S.hop=Math.max(0,Math.min(S.hop,r.hops.length-1));let main='',side='';
+  const qbox=`<p class="sample">Question: <b style="color:var(--ink)">${esc(q)}</b></p>`;
+  if(st===0){
+    main=`<h2>A question comes in</h2><div class="qrow">${PRESETS.map((p,i)=>`<button class="chip" data-q="${i}" aria-pressed="${S.qi===i}">${esc(p.q)}</button>`).join('')}</div>
+    <form class="qin" id="qform"><input id="qtext" placeholder="Or type your own question" value="${esc(S.custom)}" aria-label="Your own question"><button class="btn">Ask</button></form>
+    <p class="sample" style="margin-top:12px">Chunks in the DB right now: ${C.length} (from your chunk settings in Ingestion).</p>`;
+    side=`<h3>What happens</h3><p>Nothing about the document changes now. The work from ingestion is reused for every question.</p><div class="say"><b>Try in class</b>Ask the class to guess which chunk should answer before you click Next.</div>`;
+  } else if(st===1){
+    main=`<h2>Embed the question</h2>${qbox}<div class="vec" style="margin:10px 0">${vecCells(qe.v)}<div style="margin-top:6px">${vecText(qe.v)}</div></div>
+    ${qe.known?'':'<p class="bad">The toy embedder knows only handbook words, so this question lands in the middle. Try one of the sample questions.</p>'}
+    ${mapSvg(C,qe.v)}`;
+    side=`<h3>What happens</h3><p>The question goes through the same embedding model as the chunks, so it lands on the same map.</p><div class="why">Same model both times. Mix two models and the numbers mean different things, so search breaks silently.</div>`;
+  } else if(st===2){
+    const h=r.hops[Math.min(S.hop,r.hops.length-1)];
+    main=`<h2>Search the HNSW graph</h2>${qbox}${hnswSvg(C,g,qe.v,r)}
+    <div class="nav2"><button class="btn" id="hp" ${S.hop<=0?'disabled':''}>← Hop back</button><button class="btn p" id="hn" ${S.hop>=r.hops.length-1?'disabled':''}>Next hop →</button><button class="btn" id="ha">Show all</button><span class="sample" style="align-self:center">Hop ${Math.min(S.hop,r.hops.length-1)+1} of ${r.hops.length}</span></div>
+    <ol class="log">${r.hops.slice(0,S.hop+1).map((x,i,a)=>`<li class="${i===a.length-1?'now':''}">${esc(x.txt)}</li>`).join('')}</ol>`;
+    side=`<h3>What happens</h3><p>Start at the top layer. Keep hopping to whichever neighbour is closer to the question. When no neighbour is closer, drop down a layer and repeat. On layer 0, look around the best spot and keep the closest few.</p><div class="why">This is approximate nearest neighbour search: fast because it skips most chunks, approximate because it can miss one.</div><div class="say"><b>Analogy</b>Flight to the nearest big city, train to the town, then walk the last few streets.</div>`;
+  } else if(st===3){
+    const same=r.top.every(i=>r.brute.includes(i))&&r.top.length===r.brute.length;
+    main=`<h2>Top ${S.k} chunks</h2>${qbox}
+    <div class="ctrls"><div><label for="kk">k <output>${S.k}</output></label><input type="range" id="kk" min="1" max="${Math.min(5,C.length)}" value="${Math.min(S.k,C.length)}"></div></div>
+    <div class="hits">${r.top.map((i,n)=>{const s=dot(C[i].v,qe.v);return `<div class="hit"><b>${n+1}</b><div><div class="sc">chunk ${i+1} · ${esc(C[i].sec)} · similarity ${f2(s)}</div><div>${esc(C[i].text)}</div><div class="scorebar"><i style="width:${Math.max(4,s*100).toFixed(0)}%"></i></div></div></div>`}).join('')}</div>
+    <p style="margin-top:12px" class="${same?'ok':'bad'}">${same?`Same top ${S.k} as checking every chunk, while HNSW checked ${r.seen.length} of ${C.length}.`:`HNSW missed something that checking every chunk would find. That's the "approximate" part.`}</p>`;
+    side=`<h3>What happens</h3><p>We keep the k closest chunks. Small k: the answer might not be in them. Large k: more noise and more tokens to pay for.</p><div class="say"><b>Try in class</b>Set k to 1 and ask about the laptop. Then go to Answer.</div><p class="note">Many apps add a re-ranker here to reorder the chunks before the prompt.</p>`;
+  } else if(st===4){
+    const ctx=r.top.map((i,n)=>`[${n+1}] (handbook.pdf · ${C[i].sec}) ${C[i].text}`).join('\n');
+    const full=`Answer using only the context below. Cite sources like [1]. If the answer is not in the context, say you don't know.\n\nContext:\n${ctx}\n\nQuestion: ${q}`;
+    const toks=Math.round(full.split(/\s+/).length*1.33);
+    main=`<h2>Build the prompt</h2><div class="figs"><div class="fig"><div class="big">~${toks}</div><span>tokens sent</span></div><div class="fig"><div class="big">${S.k}</div><span>chunks pasted in</span></div></div>
+    <div class="prompt">Answer using only the context below. Cite sources like [1]. If the answer is not in the context, say you don't know.
+
+Context:
+<span class="ctx">${esc(ctx)}</span>
+
+Question: <span class="q">${esc(q)}</span></div>`;
+    side=`<h3>What happens</h3><p>The retrieved chunks are pasted into a template, with an instruction to stick to them. This is the "augmented" in retrieval augmented generation.</p><div class="why">The LLM's weights never change. RAG only changes what we put in front of it.</div>`;
+  } else {
+    let ans,ok=true;
+    if(S.qi>=0){const p=PRESETS[S.qi];const n=r.top.findIndex(i=>C[i].text.toLowerCase().includes(p.key));
+      if(n>=0)ans=p.a.replace('[n]',`[${n+1}]`);else{ok=false;ans="I don't know. The context doesn't say."}}
+    main=`<h2>The LLM answers</h2>${qbox}${ans?`<div class="answer">${esc(ans)}</div>`:`<div class="answer">In the live version this calls a real model with the prompt from the last stage. This demo has answers only for the four sample questions.</div>`}
+    ${ok?'':`<p class="bad" style="margin-top:10px">The right chunk was not retrieved, so the model honestly says it doesn't know. Try a bigger k or a different chunk size.</p>`}
+    ${ans&&ok?`<p class="sample" style="margin-top:10px">[${r.top.findIndex(i=>C[i].text.toLowerCase().includes(PRESETS[S.qi].key))+1}] points to chunk ${r.top.find(i=>C[i].text.toLowerCase().includes(PRESETS[S.qi].key))+1}, ${esc(C[r.top.find(i=>C[i].text.toLowerCase().includes(PRESETS[S.qi].key))].sec)} section.</p>`:''}`;
+    side=`<h3>What happens</h3><p>The model reads the prompt and writes an answer, citing the chunk it used.</p><div class="why">Bad answer? Check in order: was the right chunk created, was it retrieved, was it in the prompt. Most RAG bugs are retrieval bugs.</div><div class="say"><b>Recap</b>Load, chunk, embed, store. Then embed, search, top-k, prompt, answer.</div><p class="note">Answers here are pre-written for the sample questions, not from a live model.</p>`;
+  }
+  return [main,side];
+}
+
+const $=id=>document.getElementById(id);
+function render(){
+  const C=chunk();if(S.sel>=C.length)S.sel=-1;
+  const ing=S.mode==='ingest',list=ing?ISTAGES:RSTAGES,cur=ing?S.is:S.rs;
+  $('m-ingest').setAttribute('aria-pressed',ing);$('m-retrieve').setAttribute('aria-pressed',!ing);
+  $('steps').innerHTML=list.map((s,i)=>`${i?'<span class="arrow" aria-hidden="true">→</span>':''}<button class="step" role="listitem" data-st="${i}" ${i===cur?'aria-current="step"':''}><i>${i+1}</i>${s[0]}</button>`).join('');
+  const [m,sd]=ing?rIngest(C):rRetrieve(C);$('stage').innerHTML=m;$('side').innerHTML=sd;
+  $('prev').disabled=ing&&cur===0;
+  $('next').textContent=ing&&cur===list.length-1?'Now ask a question →':!ing&&cur===list.length-1?'Start over':'Next stage →';
+  hot?.snapshot(()=>S);
+}
+function go(d){
+  if(S.mode==='ingest'){S.is+=d;if(S.is>=ISTAGES.length){S.mode='retrieve';S.rs=0;S.is=ISTAGES.length-1}else if(S.is<0)S.is=0}
+  else{S.rs+=d;if(S.rs<0){S.mode='ingest';S.rs=0}else if(S.rs>=RSTAGES.length){S.mode='ingest';S.is=0;S.rs=0}}
+  S.hop=0;render();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='m-ingest'){S.mode='ingest';render()}
+  else if(t.id==='m-retrieve'){S.mode='retrieve';render()}
+  else if(t.id==='prev')go(-1);
+  else if(t.id==='next')go(1);
+  else if(t.dataset.st!=null){if(S.mode==='ingest')S.is=+t.dataset.st;else S.rs=+t.dataset.st;S.hop=0;render()}
+  else if(t.dataset.strat){S.strat=t.dataset.strat;S.sel=-1;render()}
+  else if(t.dataset.ck!=null){S.sel=S.sel===+t.dataset.ck?-1:+t.dataset.ck;render()}
+  else if(t.dataset.q!=null){S.qi=+t.dataset.q;S.hop=0;render()}
+  else if(t.id==='hn'){S.hop++;render()}
+  else if(t.id==='hp'){S.hop=Math.max(0,S.hop-1);render()}
+  else if(t.id==='ha'){S.hop=999;render()}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='sz'){S.size=+t.value;if(S.ov>=S.size)S.ov=S.size-1;render();$('sz')?.focus()}
+  else if(t.id==='ovl'){S.ov=Math.min(+t.value,S.size-1);render();$('ovl')?.focus()}
+  else if(t.id==='kk'){S.k=+t.value;render();$('kk')?.focus()}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='qform')return;e.preventDefault();const v=$('qtext').value.trim();if(!v)return;S.custom=v.slice(0,200);S.qi=-1;S.hop=0;S.rs=1;render()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+const start=d=>{if(d&&d.mode)S={...S,...d};if(location.hash==='#retrieval')S.mode='retrieve';render()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
