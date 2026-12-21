@@ -133,6 +133,11 @@ summary{cursor:pointer;font:600 19px var(--disp);min-height:32px}
 .prd ul{margin:0;padding-left:18px;color:var(--ink-2)}
 .prd li{margin-bottom:4px}
 .sample{font-size:13px;color:var(--ink-3);margin-top:8px}
+.real{margin-top:14px;border:1px solid var(--rule);border-radius:3px;background:var(--surface);padding:12px 14px}
+.real h4{font:600 15px var(--disp);margin:0 0 6px}
+.real ul{margin:0;padding-left:18px;font-size:14.5px;color:var(--ink-2)}
+.real li{margin-bottom:5px}
+.real li b{color:var(--ink);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.stagebox{animation:in .18s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
 </style>
 </head>
@@ -188,6 +193,21 @@ const PRESETS=[
  {q:'Can I work from home on Tuesday?',key:'tuesdays',a:'No. Tuesdays and Thursdays are office days for every team. You can work from home on 2 other days a week [n].'},
  {q:'I lost my laptop. What do I do?',key:'lost device',a:'Report the lost device to IT within 24 hours [n].'}
 ];
+const REAL_I=[
+ [['Tools','PyPDF or pdfplumber for PDFs, Unstructured for mixed file types, and the document loaders in LangChain or LlamaIndex.'],['Scanned pages','Need OCR first, for example Tesseract.'],['Metadata','Keep source, page and section with the text, so answers can cite where they came from.']],
+ [['Common default','Recursive splitting, like LangChain\'s RecursiveCharacterTextSplitter. It cuts at paragraphs first, then sentences, then words, to stay under a target size, with overlap.'],['Typical settings','A few hundred tokens per chunk (often 256 to 1,024) with 10 to 20% overlap. Tune it on your own questions.'],['Fixed size with overlap','The simplest baseline. Easy, but it can cut a sentence in half.'],['By section or heading','Best when the document has clear structure, like this handbook. Markdown and HTML header splitters do this.'],['Semantic chunking','Cuts where the meaning shifts, using embeddings. Slower and used less often.']],
+ [['Hosted models','OpenAI text-embedding-3-small (1,536 numbers) and text-embedding-3-large (3,072), Google\'s Gemini embedding model, Cohere Embed, Voyage AI.'],['Open-source models','From the sentence-transformers family: all-MiniLM-L6-v2 (384 numbers, small and fast), BGE from BAAI, E5, Nomic Embed.'],['How they work','A transformer encoder reads the whole chunk and outputs one vector. It is trained on pairs of related texts (contrastive learning), so related texts end up close.'],['Similarity','Cosine similarity or dot product.']],
+ [['Vector databases','Chroma, Qdrant, Weaviate, Milvus and Pinecone are vector databases. pgvector adds vector search to Postgres. FAISS is a search library, not a database.'],['Index types','HNSW (the most common, graph based), IVF (groups vectors into clusters and searches only the nearest clusters), and flat (exact, compares with everything, fine for small data).']]
+];
+const REAL_R=[
+ [['Optional first step','Query rewriting: an LLM rewrites a vague question into a clearer search query. A variant called HyDE writes a guessed answer and searches with that.']],
+ [['Rule','Use the same embedding model you used for the chunks.'],['Prefixes','Some models want a label on the text. E5, for example, expects "query: " on questions and "passage: " on chunks.']],
+ [['ANN algorithms','HNSW (Chroma, Qdrant, Weaviate, Milvus, pgvector). IVF and IVF-PQ, which also compresses vectors (FAISS, Milvus). Flat search for small collections.'],['Hybrid search','Many systems also run a keyword search (BM25) and merge both result lists, which helps with exact names and codes.']],
+ [['Typical k','3 to 10 chunks into the prompt.'],['Reranker (optional)','Fetch 20 to 50 chunks, then a cross-encoder reads the question and each chunk together and re-scores them. Examples: Cohere Rerank, the BGE reranker, ms-marco MiniLM cross-encoders.']],
+ [['How it is built','A plain string template, or the prompt helpers in LangChain or LlamaIndex.'],['Watch','The context window and the cost: every chunk you add is tokens you pay for.']],
+ [['Model','Any chat LLM: Claude, GPT, Gemini, Llama, Mistral.'],['Checking quality','Tools like RAGAS score faithfulness (does the answer stick to the context) and relevance.']]
+];
+const realBox=r=>r?`<div class="real"><h4>In real systems</h4><ul>${r.map(([k,v])=>`<li><b>${k}:</b> ${v}</li>`).join('')}</ul></div>`:'';
 const ISTAGES=[['Load','Load the document'],['Chunk','Split into chunks'],['Embed','Turn chunks into numbers'],['Store','Save in a vector DB']];
 const RSTAGES=[['Question','A question comes in'],['Embed','Embed the question'],['Search','HNSW search'],['Top-k','Pick the top k chunks'],['Prompt','Build the prompt'],['Answer','The LLM answers']];
 
@@ -305,7 +325,7 @@ function rIngest(C){
     <h3 style="margin:16px 0 6px;font-size:17px">The index it builds: HNSW</h3>
     <div class="figs"><div class="fig"><div class="big">${g.layers[0].length}</div><span>nodes on layer 0</span></div><div class="fig"><div class="big">${g.layers[1].length}</div><span>on layer 1</span></div><div class="fig"><div class="big">${g.layers[2].length}</div><span>on layer 2 (entry)</span></div></div>
     <p class="side" style="color:var(--ink-2)">Each node links to its nearest neighbours. Upper layers keep only a few nodes with long links, like an express train. Retrieval shows the search.</p>`;
-    side=`<h3>What happens</h3><p>We save text, vector and metadata together, then build an index so we don't compare the question with every chunk.</p><div class="why">With 10 chunks, checking all is fine. With 10 million, HNSW checks a tiny fraction and usually still finds the true nearest chunks.</div><div class="say"><b>Name drop</b>Chroma, Qdrant and Weaviate use HNSW by default. pgvector offers it as an index you switch on.</div><p class="note">Real HNSW picks each node's layer at random. Here every third chunk goes up, so the picture stays stable.</p>`;
+    side=`<h3>What happens</h3><p>We save text, vector and metadata together, then build an index so we don't compare the question with every chunk.</p><div class="why">With 10 chunks, checking all is fine. With 10 million, HNSW checks a tiny fraction and usually still finds the true nearest chunks.</div><p class="note">Real HNSW picks each node's layer at random. Here every third chunk goes up, so the picture stays stable.</p>`;
   }
   return [main,side];
 }
@@ -366,7 +386,7 @@ function render(){
   const ing=S.mode==='ingest',list=ing?ISTAGES:RSTAGES,cur=ing?S.is:S.rs;
   $('m-ingest').setAttribute('aria-pressed',ing);$('m-retrieve').setAttribute('aria-pressed',!ing);
   $('steps').innerHTML=list.map((s,i)=>`${i?'<span class="arrow" aria-hidden="true">→</span>':''}<button class="step" role="listitem" data-st="${i}" ${i===cur?'aria-current="step"':''}><i>${i+1}</i>${s[0]}</button>`).join('');
-  const [m,sd]=ing?rIngest(C):rRetrieve(C);$('stage').innerHTML=m;$('side').innerHTML=sd;
+  const [m,sd]=ing?rIngest(C):rRetrieve(C);$('stage').innerHTML=m;$('side').innerHTML=sd+realBox((ing?REAL_I:REAL_R)[cur]);
   $('prev').disabled=ing&&cur===0;
   $('next').textContent=ing&&cur===list.length-1?'Now ask a question →':!ing&&cur===list.length-1?'Start over':'Next stage →';
   hot?.snapshot(()=>S);
