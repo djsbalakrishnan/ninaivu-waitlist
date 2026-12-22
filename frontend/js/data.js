@@ -6,9 +6,9 @@ window.ARIVU_ISSUES = [
     number: 4,
     title: "Issue #4",
     week: "Week of 26 December 2026 to 1 January 2027",
-    classes: ["Class 5: RAG and grounded tools"],
+    classes: ["Class 5: RAG and grounded tools", "Class 6: Web-grounded research and citations"],
     intro:
-      "Class 5 was about giving AI the right pages before it answers. This week's stories show why that matters, and why you still check what comes back. Read the 5 stories, then spend 5 minutes on the cards.",
+      "Class 5 was about giving AI the right pages before it answers. Class 6 takes that to the live web and asks whether a source deserves your trust. Read the 5 stories, then spend 5 minutes on the cards.",
 
     news: [
       {
@@ -53,7 +53,7 @@ window.ARIVU_ISSUES = [
         source: "BleepingComputer",
         url: "https://www.bleepingcomputer.com/news/security/github-fixes-in-openai-codex-claude-code-bug-reports-push-malware/",
         date: "19 Dec 2026",
-        cards: ["credibility"]
+        cards: ["credibility", "w-authority"]
       },
       {
         headline: "ChatGPT's new voice mode can watch your camera, but may say you did a step you skipped",
@@ -116,12 +116,48 @@ window.ARIVU_ISSUES = [
         a: "It shows the tool isn't guessing. Test for it by asking something your sources can't answer." },
       { id: "premise", cls: 5, label: "false premise test", topic: "Trusting the answer",
         q: "What is the false premise test?",
-        a: "Ask a question that assumes something untrue. A well-grounded tool corrects the assumption; an ungrounded one may explain a rule or event that doesn't exist." }
+        a: "Ask a question that assumes something untrue. A well-grounded tool corrects the assumption; an ungrounded one may explain a rule or event that doesn't exist." },
+      { id: "w-trust", cls: 6, label: "citation isn't proof", topic: "The four checks",
+        q: "An answer comes with a citation. Why isn't that enough?",
+        a: "A citation shows where an answer came from, not whether that source is current, credible or backed by others. You still have to judge it." },
+      { id: "w-recency", cls: 6, label: "recency", topic: "The four checks",
+        q: "What does the recency check ask?",
+        a: "When was the source published or last updated? A real, on-topic page can still be too old to answer today's question." },
+      { id: "w-authority", cls: 6, label: "authority", topic: "The four checks",
+        q: "What does the authority check ask?",
+        a: "Who is saying it? A primary source or a named journalist carries more weight than an anonymous site that collects other people's posts." },
+      { id: "w-corroboration", cls: 6, label: "corroboration", topic: "The four checks",
+        q: "What does the corroboration check ask?",
+        a: "Do other independent sources agree? Pages that all copy one original don't count as agreement." },
+      { id: "w-relevance", cls: 6, label: "relevance", topic: "The four checks",
+        q: "What does the relevance check ask?",
+        a: "Does the source answer your exact question, or only something close to it?" },
+      { id: "w-fail", cls: 6, label: "one failed check", topic: "The four checks",
+        q: "A source passes three checks and fails one. What do you do?",
+        a: "Verify before you act. A citation should pass all four." },
+      { id: "w-claude", cls: 6, label: "Claude web search", topic: "Tools that search",
+        q: "When is Claude's web search a good fit, and when would you pick Perplexity?",
+        a: "Claude when you need one grounded fact in the middle of a longer chat. Perplexity when research is the whole task and you want Focus modes, Deep Research or saved Spaces." },
+      { id: "w-skip", cls: 6, label: "silent skip", topic: "Tools that search",
+        q: "How can you tell an AI answered without searching?",
+        a: "There are no citation markers and no sources panel. It may have answered from training data without saying so, so treat it as unverified." },
+      { id: "w-studio", cls: 6, label: "AI Studio grounding", topic: "Tools that search",
+        q: "What can AI Studio show you when Grounding with Google Search is on?",
+        a: "The searches the model ran, what it retrieved and how well its claims are supported. It's a switch, so check that it's on." },
+      { id: "w-conflict", cls: 6, label: "conflicting answers", topic: "Trust in practice",
+        q: "Three tools give three different cited answers. What next?",
+        a: "Don't pick the most confident one. Open each source, run the four checks and go with what recent, independent sources support." },
+      { id: "w-moving", cls: 6, label: "moving-target test", topic: "Trust in practice",
+        q: "What is the moving-target test?",
+        a: "Ask about something that changes often, like a league table, and see which tools pick up the latest update." },
+      { id: "w-confidence", cls: 6, label: "confidence line", topic: "Trust in practice",
+        q: "How should each claim in a research brief end?",
+        a: "With its citation and a plain confidence line: 'high confidence' or 'verify before acting'. The reader then knows what still needs a check." }
     ],
 
     after: [
       "Add 3 to 5 documents you know well to Gemini Notebook. Ask one thing they answer and one they don't. Did it admit the gap?",
-      "Take one AI answer with citations and open each link. Does the page really say that, and how old is it?",
+      "Take one AI answer with citations and run the four checks on each link: recency, authority, corroboration, relevance. Would you act on it?",
       "Ask a chatbot a question with a false assumption built in, then ask a search-backed tool. Which one corrected you?"
     ]
   },
