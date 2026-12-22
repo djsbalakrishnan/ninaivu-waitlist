@@ -2,6 +2,130 @@
 // To publish a new week: copy the issue object, change the fields, put it at the top.
 window.ARIVU_ISSUES = [
   {
+    id: "2026-w53",
+    number: 4,
+    title: "Issue #4",
+    week: "Week of 26 December 2026 to 1 January 2027",
+    classes: ["Class 5: RAG and grounded tools"],
+    intro:
+      "Class 5 was about giving AI the right pages before it answers. This week's stories show why that matters, and why you still check what comes back. Read the 5 stories, then spend 5 minutes on the cards.",
+
+    news: [
+      {
+        headline: "Google's new faster model gets more right, and also makes more up",
+        what:
+          "Gemini Helium is built to be quick and use fewer tokens. On one independent test at its highest thinking setting, it answered more correctly than Google's Hydrogen model (56% vs 50%), but its hallucination rate was 18% against 8%. Everyday error rates may differ.",
+        why:
+          "A newer model isn't automatically a more truthful one. Giving it the right sources and checking the citations still matters.",
+        source: "The Decoder",
+        url: "https://the-decoder.com/google-launches-gemini-helium-a-fast-new-ai-model-for-everyday-work-and-ai-agents/",
+        date: "18 Dec 2026",
+        cards: ["grounded", "citations"]
+      },
+      {
+        headline: "OpenAI's own researchers often couldn't say what their AI agent had decided",
+        what:
+          "94 researchers answered questions about choices their coding agent made in a recent session. They said 'unsure' 43% of the time. On the choices they rated most important, their answers were right 51% of the time, where random guessing gets 33%.",
+        why:
+          "Handing work to AI isn't the same as knowing what it did. Ask where a claim or decision came from, then check it.",
+        source: "OpenAI",
+        url: "https://openai.com/index/human-oversight-of-ai-research/",
+        date: "18 Dec 2026",
+        cards: ["citations"]
+      },
+      {
+        headline: "A quick check for AI meeting notes: did a suggestion turn into a decision?",
+        what:
+          "Give the AI its summary and the transcript. Ask it to label each decision Decided, Proposed or Unclear, quote the line that supports it, and flag any owner or deadline the summary added.",
+        why:
+          "This is grounding applied to your own meetings. The transcript is the source and the quoted line is the citation.",
+        source: "The Neuron",
+        url: "https://www.theneurondaily.com/p/anthropic-limits-claudes-help-building-ai-for-others",
+        date: "21 Dec 2026",
+        cards: ["grounded", "citations"]
+      },
+      {
+        headline: "Fake bug fixes on GitHub told people to run malware",
+        what:
+          "Replies written to match each bug report, on projects including OpenAI Codex and Claude Code, asked people to paste a command that downloads malicious code. A researcher counted 50 such comments across 45 repositories.",
+        why:
+          "An answer that matches your exact problem can still be a trap. Relevant isn't the same as trustworthy, whether you found it yourself or an AI retrieved it.",
+        source: "BleepingComputer",
+        url: "https://www.bleepingcomputer.com/news/security/github-fixes-in-openai-codex-claude-code-bug-reports-push-malware/",
+        date: "19 Dec 2026",
+        cards: ["credibility"]
+      },
+      {
+        headline: "ChatGPT's new voice mode can watch your camera, but may say you did a step you skipped",
+        what:
+          "GPT-Live-1.2 listens, speaks and sees your camera or shared phone screen at the same time. OpenAI warns it can miss quick movements, misread small text, or claim you completed a step you actually skipped.",
+        why:
+          "A good assistant says when it isn't sure. Don't assume it saw what happened; check anything that matters.",
+        source: "OpenAI",
+        url: "https://openai.com/index/introducing-gpt-live-1-2/",
+        date: "18 Dec 2026",
+        cards: ["refusal"]
+      }
+    ],
+
+    cards: [
+      { id: "rag", cls: 5, label: "the three steps", topic: "How RAG works",
+        q: "What are the three steps of RAG?",
+        a: "Retrieve the passages most relevant to the question, augment the prompt with them, then generate an answer from that context, ideally with citations." },
+      { id: "grounded", cls: 5, label: "grounded answers", topic: "How RAG works",
+        q: "What is the difference between a grounded and an ungrounded answer?",
+        a: "A grounded answer is built from sources you can check. An ungrounded one comes from the model's training alone, and it can invent details while sounding sure." },
+      { id: "memory", cls: 5, label: "memory vs retrieval", topic: "How RAG works",
+        q: "A Project remembers your instructions. Why can it still answer from the wrong file?",
+        a: "Remembering rules and finding the right document are different problems. If the search picks an old or partial file, the answer is confidently built on it." },
+      { id: "diagnose", cls: 5, label: "which step failed", topic: "How RAG works",
+        q: "An answer cites a real file but misses newer information. Which RAG step most likely failed?",
+        a: "Retrieve. The model may have used what it was given correctly, but the search didn't bring back the right passages." },
+      { id: "chunking", cls: 5, label: "chunking", topic: "Inside the pipeline",
+        q: "Why are documents cut into chunks before searching them?",
+        a: "So the search can return just the passage that answers the question, not a whole file. Chunks that are too small lose context; chunks that are too big carry noise." },
+      { id: "embeddings", cls: 5, label: "embeddings", topic: "Inside the pipeline",
+        q: "What is an embedding?",
+        a: "A list of numbers that stands for the meaning of a piece of text. Texts with similar meaning get numbers that sit close together, so you can search by meaning and not only exact words." },
+      { id: "vectorsearch", cls: 5, label: "vector search", topic: "Inside the pipeline",
+        q: "How does a vector database find matching chunks quickly?",
+        a: "It compares the question's embedding with the stored ones. An index such as HNSW hops towards the closest matches without checking every chunk, so it is fast but can occasionally miss one." },
+      { id: "topk", cls: 5, label: "top-k", topic: "Inside the pipeline",
+        q: "What does 'top-k' mean, and what is the trade-off?",
+        a: "It's the number of passages handed to the model. Too few can miss the answer; too many add noise and cost." },
+      { id: "notebook", cls: 5, label: "Gemini Notebook", topic: "Grounding tools",
+        q: "When is Gemini Notebook the right tool?",
+        a: "When answers must come from your own files. It answers only from the sources you add, links claims to the passage, and says so when they don't cover the question." },
+      { id: "perplexity", cls: 5, label: "Perplexity", topic: "Grounding tools",
+        q: "When would you use Perplexity instead of Gemini Notebook?",
+        a: "When today's information matters. It searches the live web and cites as it goes, and a Space keeps your standing research instructions." },
+      { id: "notegpt", cls: 5, label: "long videos", topic: "Grounding tools",
+        q: "What does NoteGPT help with, and what should you check?",
+        a: "It turns a long video into timestamped notes you can question. Auto transcripts mishear names and terms, so check the timestamp for anything important." },
+      { id: "citations", cls: 5, label: "checking citations", topic: "Trusting the answer",
+        q: "Why are citations worth clicking?",
+        a: "They let you confirm the source really says what the answer claims. Without that step you're simply trusting the model again." },
+      { id: "credibility", cls: 5, label: "citation vs credibility", topic: "Trusting the answer",
+        q: "An answer has a citation. Is it safe to act on?",
+        a: "Not yet. The source may be weak, old or only an opinion. Check who published it and when." },
+      { id: "sources", cls: 5, label: "more isn't better", topic: "Trusting the answer",
+        q: "Why can 50 mixed sources give worse answers than 8 focused ones?",
+        a: "Unrelated files compete in the search and pull in off-topic passages. Keep the set focused." },
+      { id: "refusal", cls: 5, label: "saying I don't know", topic: "Trusting the answer",
+        q: "Why is 'my sources don't cover that' a good answer?",
+        a: "It shows the tool isn't guessing. Test for it by asking something your sources can't answer." },
+      { id: "premise", cls: 5, label: "false premise test", topic: "Trusting the answer",
+        q: "What is the false premise test?",
+        a: "Ask a question that assumes something untrue. A well-grounded tool corrects the assumption; an ungrounded one may explain a rule or event that doesn't exist." }
+    ],
+
+    after: [
+      "Add 3 to 5 documents you know well to Gemini Notebook. Ask one thing they answer and one they don't. Did it admit the gap?",
+      "Take one AI answer with citations and open each link. Does the page really say that, and how old is it?",
+      "Ask a chatbot a question with a false assumption built in, then ask a search-backed tool. Which one corrected you?"
+    ]
+  },
+  {
     id: "2026-w52",
     number: 3,
     title: "Issue #3",
